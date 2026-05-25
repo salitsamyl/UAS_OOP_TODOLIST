@@ -1,0 +1,361 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/CascadeStyleSheet.css to edit this template
+*/
+/* 
+    Created on : May 23, 2026, 2:08:39 PM
+    Author     : Acer
+*/
+
+body{
+    background:linear-gradient(135deg,#f5f7ff,#eef2ff);
+    font-family:'Segoe UI',sans-serif;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    width:220px;
+    height:100vh;
+    position:fixed;
+    background:linear-gradient(180deg,#0f172a,#172554);
+    padding-top:20px;
+    display:flex;
+    flex-direction:column;
+}
+
+.logo{
+    color:white;
+    font-size:20px;
+    font-weight:bold;
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.sidebar a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    padding:12px 20px;
+    margin:8px 12px;
+    border-radius:10px;
+    transition:0.3s;
+    font-size:15px;
+}
+
+.sidebar a:hover{
+    background:#6d5dfc;
+}
+
+.active-menu{
+    background:#6d5dfc;
+}
+/* SIDEBAR */
+
+.sidebar{
+    width:220px;
+    height:100vh;
+    position:fixed;
+    top:0;
+    left:0;
+    background:linear-gradient(180deg,#0b1120,#172554);
+    padding:20px 12px;
+    box-shadow:4px 0 20px rgba(0,0,0,0.15);
+    display:flex;
+    flex-direction:column;
+}
+
+/* LOGO */
+
+.logo{
+    color:white;
+    font-size:20px;
+    font-weight:700;
+    text-align:center;
+    margin-bottom:30px;
+}
+.logo{
+    color:white;
+    font-size:26px;
+    font-weight:700;
+    text-align:center;
+    margin-bottom:30px;
+    letter-spacing:0.5px;
+    padding-top:10px;
+}
+/* MENU */
+
+.sidebar a{
+    display:flex;
+    align-items:center;
+    gap:10px;
+
+    color:#dbe4ff;
+    text-decoration:none;
+
+    padding:12px 16px;
+    margin-bottom:8px;
+
+    border-radius:12px;
+
+    font-size:15px;
+    font-weight:500;
+
+    transition:0.3s;
+}
+
+/* ICON */
+
+.sidebar a i{
+    font-size:16px;
+}
+
+/* HOVER */
+
+.sidebar a:hover{
+    background:rgba(255,255,255,0.08);
+    transform:translateX(4px);
+}
+
+/* ACTIVE */
+
+.active-menu{
+    background:linear-gradient(90deg,#6d5dfc,#7c6cff);
+    color:white !important;
+    box-shadow:0 8px 18px rgba(109,93,252,0.3);
+}
+
+/* LOGOUT */
+
+.logout-menu{
+    margin-top:auto;
+    color:#ffb4b4 !important;
+}
+
+.sidebar a:last-child{
+    margin-top:25px;
+    color:#ffb4b4;
+}
+/* MAIN CONTENT */
+
+.main-content{
+    margin-left:220px;
+    padding:30px;
+}
+
+
+/* NAVBAR */
+
+.top-navbar{
+    background:white;
+    padding:18px 25px;
+    border-radius:15px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+/* CARD */
+
+.dashboard-card{
+    background:white;
+    border-radius:22px;
+    padding:25px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.05);
+    transition:0.3s;
+    border:1px solid #f1f1f1;
+}
+
+.dashboard-card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 15px 35px rgba(109,93,252,0.15);
+}
+
+.dashboard-card h1{
+    font-size:35px;
+    margin-bottom:15px;
+}
+
+.dashboard-card p{
+    margin:0;
+    color:#666;
+    font-size:15px;
+    font-weight:600;
+}
+
+.dashboard-card h2{
+    margin-top:10px;
+    font-weight:bold;
+}
+
+/* PROFILE LINK */
+.profile-link{
+    text-decoration:none;
+
+    color:#111827;
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+
+    font-weight:600;
+    font-size:15px;
+
+    transition:0.3s;
+}
+
+/* ICON */
+.profile-link i{
+    font-size:28px;
+
+    color:#6b7280;
+    padding:10px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:0.3s;
+}
+
+/* HOVER */
+
+.profile-link:hover i{
+    background:#e5e7eb;
+    color:#374151;
+}
+/* ICON COLORS */
+
+.card-total i{
+    color:#6d5dfc;
+}
+
+.card-pending i{
+    color:#f59e0b;
+}
+
+.card-selesai i{
+    color:#22c55e;
+}
+
+.card-deadline i{
+    color:#3b82f6;
+}
+
+/* TASK CONTAINER */
+
+.task-container{
+    background:white;
+    padding:25px;
+    border-radius:18px;
+    margin-top:25px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+
+/* TABLE */
+
+.table th{
+    font-size:14px;
+}
+
+.table td{
+    vertical-align:middle;
+    font-size:14px;
+}
+
+.table tbody tr:hover{
+    background:#f8f9ff;
+}
+
+/* BADGE */
+
+.badge-pending{
+    background:#fff3cd;
+    color:#856404;
+    padding:6px 12px;
+    border-radius:10px;
+    font-size:12px;
+}
+
+.badge-selesai{
+    background:#d4edda;
+    color:#155724;
+    padding:6px 12px;
+    border-radius:10px;
+    font-size:12px;
+}
+
+/* BUTTON */
+
+.btn-ungu{
+    background:transparent;
+    color:#6d5dfc;
+    border:1px solid #6d5dfc;
+    border-radius:10px;
+    padding:6px 14px;
+    font-size:14px;
+    font-weight:500;
+}
+
+.btn-ungu:hover{
+    background:#6d5dfc;
+    color:white;
+}
+
+.btn-primary{
+    background:transparent;
+    color:#6d5dfc;
+    border:1px solid #6d5dfc;
+    border-radius:8px;
+}
+
+.btn-primary:hover{
+    background:#6d5dfc;
+    color:white;
+}
+
+.btn-danger{
+    background:transparent;
+    color:#ef4444;
+    border:1px solid #ef4444;
+    border-radius:8px;
+}
+
+.btn-danger:hover{
+    background:#ef4444;
+    color:white;
+}
+
+/* TABLE MODERN */
+
+.custom-table{
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    border-collapse:collapse;
+}
+
+.custom-table thead{
+    border-bottom:2px solid #e5e7eb;
+}
+
+.custom-table th{
+    padding:16px;
+    font-size:14px;
+    font-weight:600;
+    color:#111827;
+    background:white;
+}
+
+.custom-table td{
+    padding:16px;
+    font-size:14px;
+    vertical-align:middle;
+    border-bottom:1px solid #e5e7eb;
+}
+
+.custom-table tbody tr:hover{
+    background:#f8f9ff;
+    transition:0.2s;
+}
