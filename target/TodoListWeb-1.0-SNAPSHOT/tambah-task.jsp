@@ -1,32 +1,98 @@
 <%-- 
     Document   : tambah-task
-    Created on : May 23, 2026, 5:14:28 PM
+    Created on : May 22, 2026
     Author     : Acer
 --%>
 
+<%@ page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ page import="com.todo.model.User" %>
+<%
+    // Mengambil session user agar nama di navbar atas menjadi dinamis
+    User userSession = (User) session.getAttribute("user");
+    String namaUser = (userSession != null) ? userSession.getUsername() : "User";
+%>
 <!DOCTYPE html>
 <html>
 <head>
+    <style>
+    /* --- Footer Center Logout Button --- */
+        .btn-logout-block {
+            background-color: #ffffff;
+            color: #ef4444;
+            border: 1px solid #e2e8f0;
+            padding: 10px 28px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+            cursor: pointer;
+        }
+        .btn-logout-block:hover {
+            background-color: #ef4444;
+            color: #ffffff;
+            border-color: #ef4444;
+        }
 
+        /* --- MODAL POP-UP LOGOUT --- */
+        .modal-content-custom {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .modal-animated-icon {
+            font-size: 56px;
+            color: #ef4444;
+            animation: pulseIcon 1.5s infinite;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+        @keyframes pulseIcon {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+        .btn-modal-cancel {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: none;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .btn-modal-cancel:hover {
+            background-color: #e2e8f0;
+            color: #334155;
+        }
+        .btn-modal-confirm {
+            background-color: #ef4444;
+            color: #ffffff;
+            border: none;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .btn-modal-confirm:hover {
+            background-color: #dc2626;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+</style>
+        
+    <meta charset="UTF-8">
     <title>Tambah Task</title>
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <!-- CSS -->
-    <link rel="stylesheet"
-          href="css/style.css">
-
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
-
-<!-- SIDEBAR -->
 
 <div class="sidebar">
 
@@ -49,44 +115,61 @@
         Tambah Task
     </a>
 
-    <a href="#">
+    <a href="profile">
         <i class="bi bi-person"></i>
         Profile
     </a>
 
-</div>
+    <a href="#" class="logout-menu" data-bs-toggle="modal" data-bs-target="#logoutModal">
+        <i class="bi bi-box-arrow-right"></i>
+        Logout
+    </a>
 
-<!-- MAIN CONTENT -->
+</div>
 
 <div class="main-content">
 
-    <!-- NAVBAR -->
-
     <div class="top-navbar">
 
-        <h4>Tambah Task</h4>
+        <h4 class="fw-bold mb-0">Tambah Data Task</h4>
 
-        <div>
-
+        <a href="profile.jsp" class="profile-link">
+            <span>
+                <%= namaUser %>
+            </span>
             <i class="bi bi-person-circle"></i>
-            User
-
-        </div>
+        </a>
 
     </div>
 
-    <!-- FORM -->
-
     <div class="task-container">
 
-        <h4 class="mb-4">
-            Form Tambah Task
-        </h4>
+        <%
+        String error = (String) session.getAttribute("error");
 
-        <form action="tambahTask"
-              method="post">
+        if(error != null){
+        %>
 
-            <!-- JUDUL -->
+        <div class="alert alert-danger alert-dismissible fade show">
+
+            <%= error %>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+
+        <%
+            session.removeAttribute("error");
+        }
+        %>
+
+        <form action="tasks"
+              method="post"
+              class="needs-validation"
+              novalidate>
 
             <div class="mb-3">
 
@@ -100,9 +183,11 @@
                        placeholder="Masukkan judul task"
                        required>
 
-            </div>
+                <div class="invalid-feedback">
+                    Judul task wajib diisi!
+                </div>
 
-            <!-- DEADLINE -->
+            </div>
 
             <div class="mb-3">
 
@@ -115,9 +200,11 @@
                        class="form-control"
                        required>
 
-            </div>
+                <div class="invalid-feedback">
+                    Deadline wajib dipilih!
+                </div>
 
-            <!-- STATUS -->
+            </div>
 
             <div class="mb-4">
 
@@ -126,7 +213,12 @@
                 </label>
 
                 <select name="status"
-                        class="form-select">
+                        class="form-select"
+                        required>
+
+                    <option value="">
+                        -- Pilih Status --
+                    </option>
 
                     <option value="Pending">
                         Pending
@@ -138,24 +230,72 @@
 
                 </select>
 
-            </div>
+                <div class="invalid-feedback">
+                    Status wajib dipilih!
+                </div>
 
-            <!-- BUTTON -->
+            </div>
 
             <button type="submit"
                     class="btn btn-ungu">
 
                 <i class="bi bi-save"></i>
-
                 Simpan Task
 
             </button>
+
+            <a href="tasks"
+               class="btn btn-secondary">
+
+                Kembali
+
+            </a>
 
         </form>
 
     </div>
 
 </div>
+
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm" style="max-width: 380px;">
+        <div class="modal-content modal-content-custom p-4">
+            <div class="modal-body text-center p-0">
+                <div class="modal-animated-icon">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2" id="logoutModalLabel">Yakin ingin keluar?</h5>
+                <p class="text-muted small px-3 mb-4">Anda harus memasukkan kembali akun Anda jika ingin mengelola daftar tugas nanti.</p>
+                
+                <div class="d-flex justify-content-center gap-2 w-100">
+                    <button type="button" class="btn btn-modal-cancel flex-grow-1" data-bs-dismiss="modal">Batal</button>
+                    <a href="logout" class="btn btn-modal-confirm flex-grow-1 d-flex align-items-center justify-content-center">Ya, Keluar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+(() => {
+    'use strict'
+
+    const forms = document.querySelectorAll('.needs-validation')
+
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault()
+                event.stopPropagation()
+            }
+
+            form.classList.add('was-validated')
+        }, false)
+    })
+})()
+</script>
 
 </body>
 </html>

@@ -47,6 +47,12 @@ public class UpdateTaskServlet extends HttpServlet {
 
         dao.updateTask(task);
 
-        response.sendRedirect("dashboard");
+        String source = request.getParameter("source");
+
+        if ("tasks".equals(source)) {
+            response.sendRedirect("tasks");
+        } else {
+            response.sendRedirect("dashboard");
+        }
     }
 }

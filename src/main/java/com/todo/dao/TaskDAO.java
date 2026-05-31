@@ -299,4 +299,54 @@ public class TaskDAO {
 
     return list;
 }
+    
+    // method untuk mencari task berdasarkan keyword dan status
+public List<Task> filterTask(String keyword, String status){
+
+    List<Task> list = new ArrayList<>();
+
+    try{
+
+        String sql =
+        "SELECT * FROM tasks WHERE judul LIKE ?";
+
+        if(status != null && !status.isEmpty()){
+
+            sql += " AND status=?";
+        }
+
+        Connection conn =
+                Koneksi.getConnection();
+
+        PreparedStatement pst =
+                conn.prepareStatement(sql);
+
+        pst.setString(1, "%" + keyword + "%");
+
+        if(status != null && !status.isEmpty()){
+
+            pst.setString(2, status);
+        }
+
+        ResultSet rs =
+                pst.executeQuery();
+
+        while(rs.next()){
+
+            Task task = new Task();
+
+            task.setId(rs.getInt("id"));
+            task.setJudul(rs.getString("judul"));
+            task.setDeadline(rs.getString("deadline"));
+            task.setStatus(rs.getString("status"));
+
+            list.add(task);
+        }
+
+    }catch(Exception e){
+        e.printStackTrace();
+    }
+
+    return list;
+}
 }

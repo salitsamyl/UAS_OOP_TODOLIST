@@ -6,6 +6,12 @@
 
 <%@ page import="java.util.List" %>
 <%@ page import="com.todo.model.Task" %>
+<%@ page import="com.todo.model.User" %>
+
+<%
+    User user =
+    (User) session.getAttribute("user");
+%>
 
 <!DOCTYPE html>
 <html>
@@ -13,23 +19,67 @@
 
     <title>Dashboard</title>
 
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- CSS -->
     <link rel="stylesheet"
           href="css/style.css">
+
+    <style>
+        /* Styling Tambahan Khusus Modal Delete Agar Menarik (Wow) */
+        .modal-content-delete {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .delete-animated-icon {
+            font-size: 56px;
+            color: #dc2626;
+            animation: pulseDeleteIcon 1.5s infinite;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+        @keyframes pulseDeleteIcon {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+        .btn-modal-cancel {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: none;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .btn-modal-cancel:hover {
+            background-color: #e2e8f0;
+            color: #334155;
+        }
+        .btn-modal-delete {
+            background-color: #dc2626;
+            color: #ffffff;
+            border: none;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 8px;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+        .btn-modal-delete:hover {
+            background-color: #b91c1c;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+        }
+    </style>
 
 </head>
 
 <body>
-
-<!-- SIDEBAR -->
 
 <div class="sidebar">
 
@@ -46,12 +96,12 @@
         Semua Task
     </a>
 
-    <a href="tambah-tasks.jsp">
+    <a href="tambah-task.jsp">
         <i class="bi bi-plus-circle"></i>
         Tambah Task
     </a>
 
-    <a href="#">
+    <a href="profile.jsp">
         <i class="bi bi-person"></i>
         Profile
     </a>
@@ -63,18 +113,14 @@
 
 </div>
 
-<!-- MAIN CONTENT -->
-
 <div class="main-content">
-
-    <!-- NAVBAR -->
 
     <div class="top-navbar">
         <h4 class="fw-bold">Dashboard</h4>
         <a href="profile.jsp" class="profile-link">
 
     <span>
-        <%= session.getAttribute("username") %>
+        <%= user.getUsername() %>
     </span>
 
     <i class="bi bi-person-circle"></i>
@@ -83,11 +129,7 @@
 
     </div>
 
-    <!-- CARD DASHBOARD -->
-
     <div class="row g-4">
-
-        <!-- TOTAL TASK -->
 
         <div class="col-md-3">
             <div class="dashboard-card card-total">
@@ -102,8 +144,6 @@
 
         </div>
 
-        <!-- PENDING -->
-
         <div class="col-md-3">
             <div class="dashboard-card card-pending">
                 <h1>
@@ -114,7 +154,6 @@
             </div>
         </div>
 
-        <!-- SELESAI -->
         <div class="col-md-3">
             <div class="dashboard-card card-selesai">
                 <h1>
@@ -125,7 +164,6 @@
             </div>
         </div>
 
-        <!-- DEADLINE -->
         <div class="col-md-3">
             <div class="dashboard-card card-deadline">
                 <h1>
@@ -137,9 +175,7 @@
         </div>
     </div>
 
-    <!-- TABLE TASK -->
-
-   <div class="task-container mt-4">
+    <div class="task-container mt-4">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
 
@@ -230,19 +266,162 @@
 
                 </td>
                 <td>
-                    <a href="edit-task.jsp?id=<%= task.getId() %>"
-                       class="btn btn-primary btn-sm">
-                        <i class="bi bi-pencil-square"></i>
-                    </a>
+                    <button type="button"
+                            class="btn btn-primary btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#editModal<%= task.getId() %>">
 
-                    <a href="deleteTask?id=<%= task.getId() %>"
-                       class="btn btn-danger btn-sm"
-                       onclick="return confirm('Yakin ingin menghapus task ini?')">
+                        <i class="bi bi-pencil-square"></i>
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteModal<%= task.getId() %>">
                         <i class="bi bi-trash"></i>
-                    </a>
+                    </button>
                 </td>
             </tr>
+            
+            
+            <div class="modal fade"
+     id="editModal<%= task.getId() %>"
+     tabindex="-1"
+     aria-hidden="true">
 
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content custom-modal">
+
+            <div class="modal-header"
+     style="background:#eef2ff;
+            border-bottom:1px solid #dbeafe;
+            padding:18px 24px;">
+
+    <h5 class="modal-title"
+        style="font-size:22px;
+               font-weight:700;">
+        Edit Task
+    </h5>
+
+    <button type="button"
+            class="btn-close"
+            data-bs-dismiss="modal">
+    </button>
+
+</div>
+
+            <form action="updateTask"
+                  method="post">
+
+                <div class="modal-body">
+
+                    <input type="hidden"
+                           name="id"
+                           value="<%= task.getId() %>">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                             Judul Task
+                        </label>
+
+                        <input type="text"
+                               name="judul"
+                               class="form-control"
+                               value="<%= task.getJudul() %>"
+                               required>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                             Deadline
+                        </label>
+
+                        <input type="date"
+                               name="deadline"
+                               class="form-control"
+                               value="<%= task.getDeadline() %>"
+                               required>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                             Status
+                        </label>
+
+                        <select name="status"
+                                class="form-select">
+
+                            <option value="Pending"
+                            <%= task.getStatus().equals("Pending")
+                            ? "selected" : "" %>>
+                                 Pending
+                            </option>
+
+                            <option value="Selesai"
+                            <%= task.getStatus().equals("Selesai")
+                            ? "selected" : "" %>>
+                                 Selesai
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+
+                        Batal
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        Simpan
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+            
+            <div class="modal fade" id="deleteModal<%= task.getId() %>" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered" style="max-width: 380px;">
+                    <div class="modal-content modal-content-delete p-4">
+                        <div class="modal-body text-center p-0">
+                            <div class="delete-animated-icon">
+                                <i class="bi bi-trash3-fill"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-2">Hapus Task Ini?</h5>
+                            <p class="text-muted small px-2 mb-4">Apakah Anda yakin ingin menghapus task <strong>"<%= task.getJudul() %>"</strong>? </p>
+                            
+                            <div class="d-flex justify-content-center gap-2 w-100">
+                                <button type="button" class="btn btn-modal-cancel flex-grow-1" data-bs-dismiss="modal">Batal</button>
+                                <a href="deleteTask?id=<%= task.getId() %>" class="btn btn-modal-delete flex-grow-1 d-flex align-items-center justify-content-center">Ya, Hapus</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
             <%
                     }
                 }
@@ -256,5 +435,6 @@
 
 </div>
 
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
