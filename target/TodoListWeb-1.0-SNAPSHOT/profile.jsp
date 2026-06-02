@@ -14,12 +14,15 @@
         return;
     }
 
-    // 2. Panggil TaskDAO yang sudah terbukti berhasil di Dashboard kamu
+    // 2. Ambil ID User yang sedang aktif
+    int userId = user.getId();
+
+    // 3. Panggil TaskDAO dengan menyertakan userId agar tidak error 500 lagi
     TaskDAO dao = new TaskDAO();
     
-    int totalTask = dao.getTotalTask();
-    int pendingTask = dao.getPendingTask();
-    int selesaiTask = dao.getSelesaiTask();
+    int totalTask = dao.getTotalTask(userId);
+    int pendingTask = dao.getPendingTask(userId);
+    int selesaiTask = dao.getSelesaiTask(userId);
 %>
 <!DOCTYPE html>
 <html lang="id">

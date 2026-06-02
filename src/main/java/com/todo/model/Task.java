@@ -8,13 +8,13 @@ package com.todo.model;
  *
  * @author Acer
  */
-
 public class Task {
 
     private int id;
     private String judul;
     private String deadline;
     private String status;
+    private int userId; 
 
     public int getId() {
         return id;
@@ -46,5 +46,14 @@ public class Task {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+
+    public int getUserId() {
+        return userId;
+    }
+
+    public void setUserId(int userId) {
+        this.userId = userId;
     }
 }

@@ -6,6 +6,7 @@ package com.todo.servlet;
 
 import com.todo.dao.TaskDAO;
 import com.todo.model.Task;
+import com.todo.model.User; 
 
 import java.io.IOException;
 import java.util.List;
@@ -40,20 +41,24 @@ public class DashboardServlet extends HttpServlet {
             return;
         }
 
+        User currentUser = (User) session.getAttribute("user");
+        int userId = currentUser.getId();
+
         int totalTask =
-                dao.getTotalTask();
+                dao.getTotalTask(userId);
         
         int pendingTask =
-        dao.getPendingTask();
+        dao.getPendingTask(userId);
 
         int selesaiTask =
-        dao.getSelesaiTask();
+        dao.getSelesaiTask(userId);
 
         int deadlineToday =
-        dao.getDeadlineToday();
+        dao.getDeadlineToday(userId);
 
+        // Menggunakan method baru yang sudah kita filter per user ID
         List<Task> tasks =
-                dao.getAllTasks();
+                dao.getTasksByUserId(userId);
 
         request.setAttribute("totalTask",
                 totalTask);

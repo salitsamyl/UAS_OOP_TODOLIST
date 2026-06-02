@@ -18,335 +18,293 @@ import java.util.List;
  */
 public class TaskDAO {
     
-    // method untuk menampilkan task
-    public List<Task> getAllTasks() {
+    // METHOD UNTUK MENAMPILKAN TASK BERDASARKAN USER
+    public List<Task> getTasksByUserId(int userId) {
 
-    List<Task> list = new ArrayList<>();
+        List<Task> list = new ArrayList<>();
 
-    try {
+        try {
+            // Ditambahkan WHERE user_id = ?
+            String sql = "SELECT * FROM tasks WHERE user_id = ? ORDER BY id DESC LIMIT 6";
 
-        String sql = "SELECT * FROM tasks ORDER BY id DESC LIMIT 4";
+            Connection conn = Koneksi.getConnection();
+            PreparedStatement pst = conn.prepareStatement(sql);
+            
+            pst.setInt(1, userId); // Bind data userId
 
-        Connection conn = Koneksi.getConnection();
+            ResultSet rs = pst.executeQuery();
 
-        PreparedStatement pst = conn.prepareStatement(sql);
+            while (rs.next()) {
+                Task task = new Task();
 
-        ResultSet rs = pst.executeQuery();
+                task.setId(rs.getInt("id"));
+                task.setJudul(rs.getString("judul"));
+                task.setDeadline(rs.getString("deadline"));
+                task.setStatus(rs.getString("status"));
+                task.setUserId(rs.getInt("user_id"));
 
-        while (rs.next()) {
+                list.add(task);
+            }
 
-            Task task = new Task();
-
-            task.setId(rs.getInt("id"));
-            task.setJudul(rs.getString("judul"));
-            task.setDeadline(rs.getString("deadline"));
-            task.setStatus(rs.getString("status"));
-
-            list.add(task);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
-    } catch (Exception e) {
-        e.printStackTrace();
+        return list;
     }
-
-    return list;
-}
     
-    // method untuk menghitung total task
-    public int getTotalTask() {
+    // METHOD UNTUK MENGHITUNG TOTAL TASK PER USER
+    public int getTotalTask(int userId) {
 
-    int total = 0;
+        int total = 0;
 
-    try {
+        try {
+            Connection conn = Koneksi.getConnection();
+            // Ditambahkan WHERE user_id = ?
+            String sql = "SELECT COUNT(*) FROM tasks WHERE user_id = ?";
 
-        Connection conn =
-                Koneksi.getConnection();
+            PreparedStatement pst = conn.prepareStatement(sql);
+            pst.setInt(1, userId);
 
-        String sql =
-                "SELECT COUNT(*) FROM tasks";
+            ResultSet rs = pst.executeQuery();
 
-        PreparedStatement pst =
-                conn.prepareStatement(sql);
+            if (rs.next()) {
+                total = rs.getInt(1);
+            }
 
-        ResultSet rs =
-                pst.executeQuery();
-
-        if (rs.next()) {
-
-            total = rs.getInt(1);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
-    } catch (Exception e) {
-
-        e.printStackTrace();
+        return total;
     }
-
-    return total;
-}
     
     // method untuk menghapus task berdasarkan id
     public void deleteTask(int id){
 
-    try{
+        try{
+            String sql = "DELETE FROM tasks WHERE id=?";
 
-        String sql = "DELETE FROM tasks WHERE id=?";
+            Connection conn = Koneksi.getConnection();
+            PreparedStatement pst = conn.prepareStatement(sql);
 
-        Connection conn = Koneksi.getConnection();
+            pst.setInt(1, id);
+            pst.executeUpdate();
 
-        PreparedStatement pst =
-                conn.prepareStatement(sql);
-
-        pst.setInt(1, id);
-
-        pst.executeUpdate();
-
-    }catch(Exception e){
-        e.printStackTrace();
+        }catch(Exception e){
+            e.printStackTrace();
+        }
     }
-}
     
     // method untuk mengambil data task berdasarkan id
     public Task getTaskById(int id){
 
-    Task task = new Task();
+        Task task = new Task();
 
-    try{
+        try{
+            String sql = "SELECT * FROM tasks WHERE id=?";
 
-        String sql =
-        "SELECT * FROM tasks WHERE id=?";
+            Connection conn = Koneksi.getConnection();
+            PreparedStatement pst = conn.prepareStatement(sql);
 
-        Connection conn =
-                Koneksi.getConnection();
+            pst.setInt(1, id);
 
-        PreparedStatement pst =
-                conn.prepareStatement(sql);
+            ResultSet rs = pst.executeQuery();
 
-        pst.setInt(1, id);
+            if(rs.next()){
+                task.setId(rs.getInt("id"));
+                task.setJudul(rs.getString("judul"));
+                task.setDeadline(rs.getString("deadline"));
+                task.setStatus(rs.getString("status"));
+                task.setUserId(rs.getInt("user_id"));
+            }
 
-        ResultSet rs = pst.executeQuery();
-
-        if(rs.next()){
-
-            task.setId(rs.getInt("id"));
-            task.setJudul(rs.getString("judul"));
-            task.setDeadline(rs.getString("deadline"));
-            task.setStatus(rs.getString("status"));
+        }catch(Exception e){
+            e.printStackTrace();
         }
 
-    }catch(Exception e){
-        e.printStackTrace();
+        return task;
     }
-
-    return task;
-}
     
     // method untuk mengubah data task
     public void updateTask(Task task){
 
-    try{
+        try{
+            String sql = "UPDATE tasks SET judul=?, deadline=?, status=? WHERE id=?";
 
-        String sql =
-        "UPDATE tasks SET judul=?, deadline=?, status=? WHERE id=?";
+            Connection conn = Koneksi.getConnection();
+            PreparedStatement pst = conn.prepareStatement(sql);
 
-        Connection conn =
-                Koneksi.getConnection();
+            pst.setString(1, task.getJudul());
+            pst.setString(2, task.getDeadline());
+            pst.setString(3, task.getStatus());
+            pst.setInt(4, task.getId());
 
-        PreparedStatement pst =
-                conn.prepareStatement(sql);
+            pst.executeUpdate();
 
-        pst.setString(1, task.getJudul());
-        pst.setString(2, task.getDeadline());
-        pst.setString(3, task.getStatus());
-        pst.setInt(4, task.getId());
-
-        pst.executeUpdate();
-
-    }catch(Exception e){
-        e.printStackTrace();
+        }catch(Exception e){
+            e.printStackTrace();
+        }
     }
-}
     
-    // method untuk menghitung deadline hari ini
-    public int getDeadlineToday(){
+    // METHOD UNTUK MENGHITUNG DEADLINE HARI INI PER USER
+    public int getDeadlineToday(int userId){
 
-    int total = 0;
+        int total = 0;
 
-    try{
+        try{
+            // Ditambahkan WHERE deadline = CURDATE() AND user_id = ?
+            String sql = "SELECT COUNT(*) FROM tasks WHERE deadline = CURDATE() AND user_id = ?";
 
-        String sql =
-        "SELECT COUNT(*) FROM tasks WHERE deadline = CURDATE()";
+            Connection conn = Koneksi.getConnection();
+            PreparedStatement pst = conn.prepareStatement(sql);
+            
+            pst.setInt(1, userId);
 
-        Connection conn =
-                Koneksi.getConnection();
+            ResultSet rs = pst.executeQuery();
 
-        PreparedStatement pst =
-                conn.prepareStatement(sql);
+            if(rs.next()){
+                total = rs.getInt(1);
+            }
 
-        ResultSet rs =
-                pst.executeQuery();
-
-        if(rs.next()){
-
-            total = rs.getInt(1);
+        }catch(Exception e){
+            e.printStackTrace();
         }
 
-    }catch(Exception e){
-        e.printStackTrace();
+        return total;
     }
-
-    return total;
-}
     
-    // method untuk menghitung jumlah task pending
-    public int getPendingTask(){
+    // METHOD UNTUK MENGHITUNG JUMLAH TASK PENDING PER USER
+    public int getPendingTask(int userId){
 
-    int total = 0;
+        int total = 0;
 
-    try{
+        try{
+            // Ditambahkan AND user_id = ?
+            String sql = "SELECT COUNT(*) FROM tasks WHERE status='Pending' AND user_id = ?";
 
-        String sql =
-        "SELECT COUNT(*) FROM tasks WHERE status='Pending'";
+            Connection conn = Koneksi.getConnection();
+            PreparedStatement pst = conn.prepareStatement(sql);
+            
+            pst.setInt(1, userId);
 
-        Connection conn =
-                Koneksi.getConnection();
+            ResultSet rs = pst.executeQuery();
 
-        PreparedStatement pst =
-                conn.prepareStatement(sql);
+            if(rs.next()){
+                total = rs.getInt(1);
+            }
 
-        ResultSet rs =
-                pst.executeQuery();
-
-        if(rs.next()){
-
-            total = rs.getInt(1);
+        }catch(Exception e){
+            e.printStackTrace();
         }
 
-    }catch(Exception e){
-        e.printStackTrace();
+        return total;
     }
-
-    return total;
-}
     
-    // method untuk menghitung jumlah task pending
-    public int getSelesaiTask(){
+    // METHOD UNTUK MENGHITUNG JUMLAH TASK SELESAI PER USER
+    public int getSelesaiTask(int userId){
 
-    int total = 0;
+        int total = 0;
 
-    try{
+        try{
+            // Ditambahkan AND user_id = ?
+            String sql = "SELECT COUNT(*) FROM tasks WHERE status='Selesai' AND user_id = ?";
 
-        String sql =
-        "SELECT COUNT(*) FROM tasks WHERE status='Selesai'";
+            Connection conn = Koneksi.getConnection();
+            PreparedStatement pst = conn.prepareStatement(sql);
+            
+            pst.setInt(1, userId);
 
-        Connection conn =
-                Koneksi.getConnection();
+            ResultSet rs = pst.executeQuery();
 
-        PreparedStatement pst =
-                conn.prepareStatement(sql);
+            if(rs.next()){
+                total = rs.getInt(1);
+            }
 
-        ResultSet rs =
-                pst.executeQuery();
-
-        if(rs.next()){
-
-            total = rs.getInt(1);
+        }catch(Exception e){
+            e.printStackTrace();
         }
 
-    }catch(Exception e){
-        e.printStackTrace();
+        return total;
     }
-
-    return total;
-}
     
-    // method untuk mencari task berdasarkan judul
-    public List<Task> searchTask(String keyword){
+    // METHOD UNTUK MENCARI TASK BERDASARKAN JUDUL DAN USER ID
+    public List<Task> searchTask(String keyword, int userId){
 
-    List<Task> list = new ArrayList<>();
+        List<Task> list = new ArrayList<>();
 
-    try{
+        try{
+            // Menggunakan tanda kurung agar filter keyword tidak merusak filter user_id
+            String sql = "SELECT * FROM tasks WHERE (judul LIKE ? OR status LIKE ?) AND user_id = ?";
 
-        String sql =
-        "SELECT * FROM tasks WHERE judul LIKE ? OR status LIKE ?";
+            Connection conn = Koneksi.getConnection();
+            PreparedStatement pst = conn.prepareStatement(sql);
 
-        Connection conn =
-                Koneksi.getConnection();
+            pst.setString(1, "%" + keyword + "%");
+            pst.setString(2, "%" + keyword + "%");
+            pst.setInt(3, userId);
 
-        PreparedStatement pst =
-                conn.prepareStatement(sql);
+            ResultSet rs = pst.executeQuery();
 
-        pst.setString(1, "%" + keyword + "%");
-        pst.setString(2, "%" + keyword + "%");
+            while(rs.next()){
+                Task task = new Task();
 
-        ResultSet rs =
-                pst.executeQuery();
+                task.setId(rs.getInt("id"));
+                task.setJudul(rs.getString("judul"));
+                task.setDeadline(rs.getString("deadline"));
+                task.setStatus(rs.getString("status"));
+                task.setUserId(rs.getInt("user_id"));
 
-        while(rs.next()){
+                list.add(task);
+            }
 
-            Task task = new Task();
-
-            task.setId(rs.getInt("id"));
-            task.setJudul(rs.getString("judul"));
-            task.setDeadline(rs.getString("deadline"));
-            task.setStatus(rs.getString("status"));
-
-            list.add(task);
+        }catch(Exception e){
+            e.printStackTrace();
         }
 
-    }catch(Exception e){
-        e.printStackTrace();
+        return list;
     }
-
-    return list;
-}
     
-    // method untuk mencari task berdasarkan keyword dan status
-public List<Task> filterTask(String keyword, String status){
+    // METHOD UNTUK FILTER TASK BERDASARKAN KEYWORD, STATUS, DAN USER ID
+    public List<Task> filterTask(String keyword, String status, int userId){
 
-    List<Task> list = new ArrayList<>();
+        List<Task> list = new ArrayList<>();
 
-    try{
+        try{
+            String sql = "SELECT * FROM tasks WHERE judul LIKE ? AND user_id = ?";
 
-        String sql =
-        "SELECT * FROM tasks WHERE judul LIKE ?";
+            if(status != null && !status.isEmpty()){
+                sql += " AND status=?";
+            }
 
-        if(status != null && !status.isEmpty()){
+            Connection conn = Koneksi.getConnection();
+            PreparedStatement pst = conn.prepareStatement(sql);
 
-            sql += " AND status=?";
+            pst.setString(1, "%" + keyword + "%");
+            pst.setInt(2, userId);
+
+            if(status != null && !status.isEmpty()){
+                pst.setString(3, status);
+            }
+
+            ResultSet rs = pst.executeQuery();
+
+            while(rs.next()){
+                Task task = new Task();
+
+                task.setId(rs.getInt("id"));
+                task.setJudul(rs.getString("judul"));
+                task.setDeadline(rs.getString("deadline"));
+                task.setStatus(rs.getString("status"));
+                task.setUserId(rs.getInt("user_id"));
+
+                list.add(task);
+            }
+
+        }catch(Exception e){
+            e.printStackTrace();
         }
 
-        Connection conn =
-                Koneksi.getConnection();
-
-        PreparedStatement pst =
-                conn.prepareStatement(sql);
-
-        pst.setString(1, "%" + keyword + "%");
-
-        if(status != null && !status.isEmpty()){
-
-            pst.setString(2, status);
-        }
-
-        ResultSet rs =
-                pst.executeQuery();
-
-        while(rs.next()){
-
-            Task task = new Task();
-
-            task.setId(rs.getInt("id"));
-            task.setJudul(rs.getString("judul"));
-            task.setDeadline(rs.getString("deadline"));
-            task.setStatus(rs.getString("status"));
-
-            list.add(task);
-        }
-
-    }catch(Exception e){
-        e.printStackTrace();
+        return list;
     }
-
-    return list;
-}
 }
